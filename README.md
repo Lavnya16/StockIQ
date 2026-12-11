@@ -1,5 +1,10 @@
 # Stock Price Prediction AI
 
+🚀 **Live Website:** https://stockiq-website.onrender.com/
+
+Explore AI-powered stock analysis, historical charts,
+technical indicators and stock price predictions.
+
 An intermediate, end-to-end Python + Machine Learning portfolio project with a responsive dark financial analytics website built in Streamlit. It downloads historical stock data, engineers time-aware features, compares machine-learning models, evaluates them on later unseen dates, and displays results in an interactive Streamlit dashboard.
 
 > **Important:** This is an educational demonstration, not financial advice or a trading system. Model estimates are uncertain and are not guaranteed future prices.
