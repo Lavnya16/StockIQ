@@ -1,0 +1,3936 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d19">
+<title>StockIQ | AI Stock Intelligence</title>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+<style>
+:root {
+  --bg:#080d19;
+  --sidebar:#0c1525;
+  --panel:#111d30;
+  --panel2:#17263c;
+  --input:#0b1628;
+  --text:#edf4ff;
+  --muted:#8fa2bd;
+  --border:rgba(148,163,184,.16);
+  --teal:#36e0c1;
+  --blue:#60a5fa;
+  --purple:#a78bfa;
+  --green:#22c55e;
+  --red:#fb5368;
+  --orange:#fbbf24;
+  --shadow:0 12px 35px rgba(0,0,0,.15);
+}
+
+body.light-theme {
+  --bg:#f2f6fc;
+  --sidebar:#fff;
+  --panel:#fff;
+  --panel2:#edf3fa;
+  --input:#f7faff;
+  --text:#17243a;
+  --muted:#64758c;
+  --border:#dfe7f1;
+  --shadow:0 10px 30px rgba(30,55,90,.06);
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+html {
+  scroll-behavior:smooth;
+  scroll-padding-top:20px;
+}
+
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  transition:background .2s,color .2s;
+}
+
+body.country-required {
+  overflow:hidden;
+}
+
+button,input,select {
+  font:inherit;
+}
+
+button {
+  cursor:pointer;
+}
+
+.hidden {
+  display:none!important;
+}
+
+/* COUNTRY SELECTION */
+
+.country-modal {
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+  background:rgba(3,8,18,.94);
+  backdrop-filter:blur(12px);
+}
+
+.country-modal-card {
+  width:100%;
+  max-width:440px;
+  padding:30px;
+  border:1px solid var(--border);
+  border-radius:20px;
+  background:var(--panel);
+  box-shadow:0 25px 80px rgba(0,0,0,.4);
+}
+
+.country-modal-card .brand-icon {
+  margin-bottom:20px;
+}
+
+.country-modal-card h2 {
+  font-size:25px;
+  margin-bottom:10px;
+}
+
+.country-modal-card p {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.7;
+  margin-bottom:22px;
+}
+
+.country-modal-card label {
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  font-weight:800;
+  margin-bottom:8px;
+}
+
+.country-modal-card select {
+  width:100%;
+  padding:13px;
+  color:var(--text);
+  background:var(--input);
+  border:1px solid var(--border);
+  border-radius:9px;
+  margin-bottom:15px;
+}
+
+.country-modal-card small {
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+  line-height:1.6;
+  margin-top:14px;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+  width:245px;
+  height:100vh;
+  position:fixed;
+  inset:0 auto 0 0;
+  z-index:20;
+  background:var(--sidebar);
+  border-right:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  padding:23px 16px;
+  overflow-y:auto;
+}
+
+.side-brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:5px 7px 32px;
+}
+
+.brand-icon {
+  width:42px;
+  height:42px;
+  border-radius:13px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,var(--teal),var(--blue));
+  color:#07131e;
+  font-size:22px;
+  font-weight:900;
+  flex-shrink:0;
+}
+
+.side-brand h2 {
+  font-size:21px;
+  letter-spacing:-.7px;
+}
+
+.side-brand small {
+  display:block;
+  color:var(--muted);
+  font-size:9px;
+  letter-spacing:2px;
+  margin-top:3px;
+}
+
+.side-label {
+  font-size:10px;
+  color:var(--muted);
+  font-weight:800;
+  letter-spacing:1.6px;
+  padding:10px;
+}
+
+.side-nav {
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+}
+
+.nav-link {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px;
+  color:var(--muted);
+  text-decoration:none;
+  border-radius:10px;
+  font-size:13px;
+  transition:.2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color:var(--teal);
+  background:rgba(54,224,193,.1);
+}
+
+.nav-link.active {
+  border-left:3px solid var(--teal);
+}
+
+.nav-icon {
+  width:22px;
+  text-align:center;
+  font-size:18px;
+}
+
+.sidebar-bottom {
+  margin-top:auto;
+}
+
+.theme-toggle {
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px;
+  color:var(--text);
+  background:var(--panel2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  text-align:left;
+}
+
+.toggle-indicator {
+  margin-left:auto;
+  width:29px;
+  height:16px;
+  border-radius:20px;
+  background:#52627a;
+  position:relative;
+}
+
+.toggle-indicator:after {
+  content:"";
+  position:absolute;
+  left:2px;
+  top:2px;
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  background:#fff;
+  transition:.2s;
+}
+
+body.light-theme .toggle-indicator {
+  background:var(--teal);
+}
+
+body.light-theme .toggle-indicator:after {
+  left:15px;
+}
+
+.sidebar-footer {
+  color:var(--muted);
+  font-size:10px;
+  border-top:1px solid var(--border);
+  margin-top:20px;
+  padding:15px 5px 0;
+}
+
+.online-dot {
+  display:inline-block;
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--green);
+  margin-right:6px;
+}
+
+/* MAIN */
+
+.app {
+  max-width:1650px;
+  margin-left:245px;
+  padding:25px 30px 45px;
+  min-width:0;
+}
+
+.topbar {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:15px;
+  margin-bottom:25px;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.brand h1 {
+  font-size:22px;
+  letter-spacing:-.7px;
+}
+
+.brand p {
+  font-size:10px;
+  color:var(--muted);
+  letter-spacing:2px;
+  margin-top:3px;
+}
+
+.status {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.status-dot {
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 12px var(--green);
+}
+
+/* SEARCH */
+
+.search-section {
+  padding:23px;
+  border:1px solid var(--border);
+  border-radius:17px;
+  background:linear-gradient(120deg,#142944,#111d30);
+  box-shadow:var(--shadow);
+  margin-bottom:18px;
+}
+
+body.light-theme .search-section {
+  background:linear-gradient(120deg,#fff,#edf5ff);
+}
+
+.search-section h2 {
+  font-size:20px;
+  margin-bottom:7px;
+}
+
+.search-section>p {
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:16px;
+}
+
+.search-row {
+  display:flex;
+  gap:10px;
+}
+
+.search-row input,
+.location-grid input {
+  min-width:0;
+  width:100%;
+  padding:13px 14px;
+  background:var(--input);
+  border:1px solid var(--border);
+  border-radius:9px;
+  color:var(--text);
+  outline:none;
+}
+
+.search-row input:focus,
+.location-grid input:focus {
+  border-color:var(--teal);
+}
+
+.primary-btn {
+  border:0;
+  border-radius:9px;
+  padding:0 22px;
+  font-weight:800;
+  color:#06151b;
+  background:linear-gradient(135deg,var(--teal),#82efd6);
+  white-space:nowrap;
+}
+
+.primary-btn:disabled {
+  opacity:.6;
+  cursor:wait;
+}
+
+.quick-search {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  flex-wrap:wrap;
+  margin-top:13px;
+}
+
+.quick-search span {
+  font-size:11px;
+  color:var(--muted);
+}
+
+.quick-search button {
+  background:var(--panel2);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:6px 10px;
+  border-radius:7px;
+  font-size:10px;
+}
+
+.quick-search button:hover {
+  border-color:var(--teal);
+  color:var(--teal);
+}
+
+.location-search {
+  border-top:1px solid var(--border);
+  margin-top:19px;
+  padding-top:17px;
+}
+
+.location-search h3 {
+  font-size:13px;
+  margin-bottom:5px;
+}
+
+.location-search>p {
+  font-size:11px;
+  color:var(--muted);
+  margin-bottom:12px;
+}
+
+.location-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:9px;
+}
+
+.location-grid input {
+  font-size:12px;
+}
+
+.location-grid .primary-btn {
+  min-height:42px;
+}
+
+.search-results {
+  margin-top:13px;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+}
+
+.result-card {
+  min-width:0;
+  border:1px solid var(--border);
+  background:var(--panel2);
+  border-radius:10px;
+  padding:12px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+
+.result-card strong {
+  font-size:12px;
+  overflow-wrap:anywhere;
+}
+
+.result-card small {
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+  margin-top:4px;
+}
+
+.result-card button {
+  border:0;
+  border-radius:7px;
+  padding:8px 10px;
+  background:var(--teal);
+  color:#07151b;
+  font-size:10px;
+  font-weight:800;
+  flex-shrink:0;
+}
+
+.message {
+  display:none;
+  padding:12px 14px;
+  border-radius:9px;
+  margin:13px 0;
+  font-size:12px;
+  line-height:1.5;
+}
+
+.message.error,
+.message.info {
+  display:block;
+}
+
+.message.error {
+  background:rgba(251,83,104,.1);
+  color:#ffabb8;
+  border:1px solid rgba(251,83,104,.25);
+}
+
+.message.info {
+  background:rgba(96,165,250,.1);
+  color:#a9d2ff;
+  border:1px solid rgba(96,165,250,.2);
+}
+
+/* SECTIONS */
+
+.overview {
+  display:none;
+}
+
+.section-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:25px 0 13px;
+}
+
+.section-heading h2 {
+  font-size:16px;
+}
+
+.section-heading span {
+  font-size:10px;
+  color:var(--muted);
+}
+
+.stock-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:15px;
+  margin:26px 0 17px;
+}
+
+.stock-heading h2 {
+  font-size:25px;
+}
+
+.stock-heading p {
+  font-size:11px;
+  color:var(--muted);
+  margin-top:6px;
+}
+
+.price {
+  font-size:29px;
+  font-weight:850;
+  letter-spacing:-1px;
+  margin-top:5px;
+}
+
+.price-change {
+  font-size:11px;
+  color:var(--muted);
+  margin-top:5px;
+}
+
+.positive {
+  color:var(--green)!important;
+}
+
+.negative {
+  color:var(--red)!important;
+}
+
+/* METRICS */
+
+.metric-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:13px;
+  margin-bottom:20px;
+}
+
+.metric-card {
+  min-width:0;
+  padding:17px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+  box-shadow:var(--shadow);
+  position:relative;
+  overflow:hidden;
+}
+
+.metric-card:before {
+  content:"";
+  position:absolute;
+  inset:0 auto 0 0;
+  width:3px;
+  background:var(--blue);
+}
+
+.metric-card:nth-child(2):before {
+  background:var(--purple);
+}
+
+.metric-card:nth-child(3):before {
+  background:var(--green);
+}
+
+.metric-card:nth-child(4):before {
+  background:var(--orange);
+}
+
+.metric-card .label {
+  font-size:10px;
+  color:var(--muted);
+  margin-bottom:12px;
+}
+
+.metric-card .value {
+  font-size:20px;
+  font-weight:800;
+  overflow-wrap:anywhere;
+}
+
+.metric-card .sub {
+  font-size:10px;
+  color:var(--muted);
+  margin-top:7px;
+}
+
+/* CHART CONTROLS */
+
+.chart-controls {
+  display:flex;
+  align-items:flex-end;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:15px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:13px;
+  margin-bottom:14px;
+}
+
+.control-group {
+  display:flex;
+  flex-direction:column;
+  gap:7px;
+  min-width:125px;
+}
+
+.control-group label {
+  font-size:10px;
+  color:var(--muted);
+  font-weight:800;
+  letter-spacing:.7px;
+}
+
+.control-group select,
+.control-group input {
+  min-width:125px;
+  width:100%;
+  padding:10px 12px;
+  background:var(--input);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:8px;
+  outline:none;
+  font-size:12px;
+}
+
+.control-group select:focus,
+.control-group input:focus {
+  border-color:var(--teal);
+}
+
+.date-control {
+  min-width:135px;
+}
+
+.forecast-toggle {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:38px;
+  color:var(--muted);
+  font-size:11px;
+  padding:0 5px;
+}
+
+.forecast-toggle input {
+  accent-color:var(--teal);
+  width:15px;
+  height:15px;
+}
+
+.control-description {
+  font-size:10px;
+  color:var(--muted);
+  flex:1;
+  min-width:170px;
+  padding-bottom:8px;
+}
+
+.chart-legend {
+  display:flex;
+  gap:14px;
+  flex-wrap:wrap;
+  margin:0 0 13px;
+}
+
+.legend-item {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  color:var(--muted);
+  font-size:10px;
+}
+
+.legend-dot {
+  width:8px;
+  height:8px;
+  border-radius:50%;
+}
+
+/* CHARTS */
+
+.chart-grid {
+  display:grid;
+  grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);
+  gap:15px;
+  margin-bottom:16px;
+}
+
+.chart-grid.equal {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+}
+
+.panel {
+  min-width:0;
+  padding:17px;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:15px;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+
+.panel-title {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:12px;
+}
+
+.panel-title h3 {
+  font-size:13px;
+}
+
+.panel-title span {
+  font-size:9px;
+  color:var(--muted);
+}
+
+.chart {
+  width:100%;
+  min-width:0;
+  height:370px;
+}
+
+.chart-note {
+  font-size:10px;
+  color:var(--muted);
+  line-height:1.7;
+  margin-top:8px;
+}
+
+.js-plotly-plot,
+.plot-container {
+  max-width:100%;
+}
+
+/* COMPANY */
+
+.company-profile {
+  margin-top:18px;
+}
+
+.company-header {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:17px;
+}
+
+.eyebrow {
+  font-size:9px;
+  font-weight:800;
+  letter-spacing:1.7px;
+  color:var(--teal);
+}
+
+.company-header h2 {
+  font-size:21px;
+  margin:7px 0 5px;
+}
+
+.company-header p {
+  font-size:11px;
+  color:var(--muted);
+}
+
+.company-description {
+  padding:15px;
+  background:var(--panel2);
+  border:1px solid var(--border);
+  border-radius:10px;
+  margin-bottom:14px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+}
+
+.company-description h3 {
+  color:var(--text);
+  font-size:12px;
+  margin-bottom:7px;
+}
+
+.facts-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+}
+
+.fact {
+  padding:12px;
+  background:var(--panel2);
+  border:1px solid var(--border);
+  border-radius:9px;
+  min-width:0;
+}
+
+.fact span {
+  display:block;
+  font-size:9px;
+  color:var(--muted);
+  margin-bottom:6px;
+}
+
+.fact strong {
+  font-size:12px;
+  overflow-wrap:anywhere;
+}
+
+.company-financials {
+  margin-top:10px;
+}
+
+.website-link {
+  display:inline-block;
+  margin-top:14px;
+  color:var(--teal);
+  font-size:11px;
+  text-decoration:none;
+}
+
+/* INDICATORS / FORECAST */
+
+.two-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:15px;
+  margin-top:16px;
+}
+
+.indicator-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
+}
+
+.indicator {
+  padding:12px;
+  background:var(--panel2);
+  border:1px solid var(--border);
+  border-radius:9px;
+  min-width:0;
+}
+
+.indicator span {
+  display:block;
+  font-size:9px;
+  color:var(--muted);
+  margin-bottom:7px;
+}
+
+.indicator strong {
+  font-size:15px;
+  overflow-wrap:anywhere;
+}
+
+.explanation {
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.7;
+  margin-bottom:12px;
+}
+
+.table-wrap {
+  width:100%;
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  min-width:300px;
+}
+
+th,td {
+  padding:12px 10px;
+  text-align:left;
+  border-bottom:1px solid var(--border);
+  font-size:11px;
+}
+
+th {
+  font-size:9px;
+  color:var(--muted);
+}
+
+td {
+  color:var(--text);
+}
+
+.footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:10px;
+  padding-top:28px;
+}
+
+/* ADVANCED STOCK INTELLIGENCE */
+
+#advancedStockTools {
+  margin-top:28px;
+  display:grid;
+  gap:16px;
+}
+
+.advanced-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+}
+
+.advanced-card {
+  min-width:0;
+  padding:20px;
+  border:1px solid var(--border);
+  border-radius:16px;
+  background:var(--panel);
+  overflow:hidden;
+}
+
+.advanced-card h2 {
+  font-size:26px;
+  margin:12px 0 6px;
+}
+
+.advanced-card h3 {
+  margin:0 0 12px;
+}
+
+.advanced-card p,
+.advanced-card small {
+  color:var(--muted);
+  line-height:1.6;
+}
+
+.advanced-card .section-heading {
+  margin:0 0 15px;
+}
+
+.advanced-card select {
+  max-width:100%;
+  padding:10px 12px;
+  border-radius:9px;
+  border:1px solid var(--border);
+  background:var(--input);
+  color:var(--text);
+}
+
+.indicator-options {
+  display:flex;
+  flex-wrap:wrap;
+  gap:18px;
+  margin-top:14px;
+}
+
+.indicator-options label {
+  display:flex;
+  gap:7px;
+  align-items:center;
+  font-size:12px;
+}
+
+.pattern-item {
+  padding:13px;
+  border-radius:10px;
+  margin:10px 0;
+  background:var(--panel2);
+  border:1px solid var(--border);
+}
+
+.pattern-item strong {
+  display:block;
+  margin-bottom:5px;
+}
+
+.pattern-item small {
+  display:block;
+  margin-top:5px;
+}
+
+.unavailable {
+  border:1px dashed var(--border);
+  padding:18px;
+  border-radius:10px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:1100px) {
+  .metric-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .chart-grid,
+  .chart-grid.equal {
+    grid-template-columns:1fr;
+  }
+}
+
+@media(max-width:900px) {
+  .sidebar {
+    width:72px;
+    padding:18px 9px;
+  }
+
+  .side-brand {
+    justify-content:center;
+    padding:5px 0 25px;
+  }
+
+  .side-brand>div:last-child,
+  .side-label,
+  .nav-link>span:last-child,
+  .sidebar-footer,
+  .theme-toggle>span:not(:first-child) {
+    display:none;
+  }
+
+  .nav-link {
+    justify-content:center;
+    padding:13px 5px;
+  }
+
+  .theme-toggle {
+    justify-content:center;
+  }
+
+  .app {
+    margin-left:72px;
+    padding:20px;
+  }
+}
+
+@media(max-width:600px) {
+  .sidebar {
+    width:55px;
+    padding:13px 6px;
+  }
+
+  .side-brand {
+    padding-bottom:20px;
+  }
+
+  .side-brand .brand-icon {
+    width:37px;
+    height:37px;
+  }
+
+  .app {
+    margin-left:55px;
+    padding:13px 9px 25px;
+  }
+
+  .topbar {
+    margin-bottom:17px;
+  }
+
+  .brand h1 {
+    font-size:18px;
+  }
+
+  .status {
+    font-size:9px;
+  }
+
+  .search-section {
+    padding:15px;
+  }
+
+  .search-row {
+    flex-direction:column;
+  }
+
+  .primary-btn {
+    padding:12px;
+  }
+
+  .location-grid {
+    grid-template-columns:1fr 1fr;
+  }
+
+  .location-grid .primary-btn {
+    grid-column:1/-1;
+  }
+
+  .search-results {
+    grid-template-columns:1fr;
+  }
+
+  .stock-heading {
+    flex-direction:column;
+  }
+
+  .stock-heading h2 {
+    font-size:21px;
+  }
+
+  .price {
+    font-size:25px;
+  }
+
+  .metric-grid {
+    gap:8px;
+  }
+
+  .metric-card {
+    padding:12px;
+  }
+
+  .metric-card .value {
+    font-size:15px;
+  }
+
+  .metric-card .label {
+    font-size:9px;
+  }
+
+  .chart-controls {
+    align-items:stretch;
+    flex-direction:column;
+  }
+
+  .control-group,
+  .control-group select,
+  .control-group input {
+    width:100%;
+  }
+
+  .control-description {
+    padding:2px 0;
+  }
+
+  .chart {
+    height:300px;
+  }
+
+  .panel {
+    padding:13px;
+  }
+
+  .facts-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+
+  .two-grid {
+    grid-template-columns:1fr;
+  }
+
+  .advanced-grid {
+    grid-template-columns:1fr;
+  }
+
+  .advanced-card {
+    padding:14px;
+  }
+
+  .advanced-card .section-heading {
+    align-items:flex-start;
+    flex-direction:column;
+  }
+}
+
+@media(max-width:350px) {
+  .metric-grid,
+  .facts-grid {
+    grid-template-columns:1fr;
+  }
+}
+</style>
+</head>
+
+<body class="country-required">
+
+<!-- COUNTRY SELECTION: REQUIRED BEFORE USING STOCK SEARCH -->
+
+<div id="countryModal" class="country-modal">
+  <div class="country-modal-card">
+    <div class="brand-icon">S</div>
+
+    <h2>Welcome to StockIQ</h2>
+
+    <p>
+      Before you start, select your country.
+      Stock prices will be displayed in your country's currency
+      wherever the original currency and exchange rate are available.
+    </p>
+
+    <label for="userCountry">Select your country</label>
+
+    <select id="userCountry">
+      <option value="">Choose your country</option>
+      <option value="IN">India — INR (₹)</option>
+      <option value="US">United States — USD ($)</option>
+      <option value="GB">United Kingdom — GBP (£)</option>
+      <option value="DE">Germany — EUR (€)</option>
+      <option value="FR">France — EUR (€)</option>
+      <option value="JP">Japan — JPY (¥)</option>
+      <option value="CA">Canada — CAD ($)</option>
+      <option value="AU">Australia — AUD ($)</option>
+      <option value="CH">Switzerland — CHF</option>
+      <option value="SG">Singapore — SGD ($)</option>
+      <option value="AE">United Arab Emirates — AED</option>
+      <option value="NZ">New Zealand — NZD ($)</option>
+      <option value="CN">China — CNY (¥)</option>
+      <option value="HK">Hong Kong — HKD ($)</option>
+      <option value="ZA">South Africa — ZAR</option>
+      <option value="KR">South Korea — KRW (₩)</option>
+    </select>
+
+    <button id="saveCountry" class="primary-btn" type="button">
+      Continue to StockIQ →
+    </button>
+
+    <small>
+      Your country selection is saved on this device.
+      You can change your display currency from the dashboard.
+    </small>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+  <div class="side-brand">
+    <div class="brand-icon">S</div>
+    <div>
+      <h2>StockIQ</h2>
+      <small>INTELLIGENCE</small>
+    </div>
+  </div>
+
+  <div class="side-label">MAIN MENU</div>
+
+  <nav class="side-nav">
+    <a href="#dashboard" class="nav-link active">
+      <span class="nav-icon">⌂</span>
+      <span>Dashboard</span>
+    </a>
+
+    <a href="#overview" class="nav-link">
+      <span class="nav-icon">▥</span>
+      <span>Market Analysis</span>
+    </a>
+
+    <a href="#analytics" class="nav-link">
+      <span class="nav-icon">◉</span>
+      <span>Advanced Analytics</span>
+    </a>
+
+    <a href="#companyProfile" class="nav-link">
+      <span class="nav-icon">▤</span>
+      <span>Company Profile</span>
+    </a>
+
+    <a href="#indicators" class="nav-link">
+      <span class="nav-icon">◈</span>
+      <span>Technical Indicators</span>
+    </a>
+
+    <a href="#forecastSection" class="nav-link">
+      <span class="nav-icon">↗</span>
+      <span>AI Predictions</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="side-label">PREFERENCES</div>
+
+    <button class="theme-toggle" id="themeToggle" type="button">
+      <span id="themeIcon">☀</span>
+      <span id="themeText">Light Mode</span>
+      <span class="toggle-indicator"></span>
+    </button>
+
+    <div class="sidebar-footer">
+      <span class="online-dot"></span>
+      StockIQ Platform v5.0
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN APP -->
+
+<main class="app" id="dashboard">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">S</div>
+      <div>
+        <h1>StockIQ</h1>
+        <p>AI STOCK INTELLIGENCE</p>
+      </div>
+    </div>
+
+    <div class="status">
+      <span class="status-dot"></span>
+      <span id="connectionStatus">Checking API...</span>
+    </div>
+  </header>
+
+  <!-- SEARCH -->
+
+  <section class="search-section">
+    <h2>Explore Global Markets</h2>
+
+    <p>
+      Analyze listed companies, explore historical market data
+      and view AI-powered estimates.
+    </p>
+
+    <form id="searchForm" class="search-row">
+      <input
+        id="symbolInput"
+        placeholder="Enter ticker: AAPL, TCS.NS, NVDA..."
+        autocomplete="off"
+        required
+      >
+
+      <button class="primary-btn" id="searchButton" type="submit">
+        Analyze Stock ↗
+      </button>
+    </form>
+
+    <div class="quick-search">
+      <span>Popular:</span>
+      <button type="button" data-symbol="AAPL">AAPL</button>
+      <button type="button" data-symbol="MSFT">MSFT</button>
+      <button type="button" data-symbol="NVDA">NVDA</button>
+      <button type="button" data-symbol="GOOGL">GOOGL</button>
+      <button type="button" data-symbol="AMZN">AMZN</button>
+      <button type="button" data-symbol="TCS.NS">TCS</button>
+      <button type="button" data-symbol="INFY.NS">INFOSYS</button>
+      <button type="button" data-symbol="RELIANCE.NS">RELIANCE</button>
+      <button type="button" data-symbol="SUZLON.NS">SUZLON</button>
+    </div>
+
+    <div class="location-search">
+      <h3>Find Companies by Location</h3>
+
+      <p>
+        Search a company, business name or ticker.
+        Narrow results by location when supported by your API.
+      </p>
+
+      <form id="companySearchForm" class="location-grid">
+        <input id="companyQuery" placeholder="Company / ticker / keyword" required>
+        <input id="countryFilter" placeholder="Country e.g. India">
+        <input id="stateFilter" placeholder="State e.g. Maharashtra">
+        <input id="cityFilter" placeholder="City e.g. Mumbai">
+
+        <button class="primary-btn" id="companySearchButton" type="submit">
+          Find Companies
+        </button>
+      </form>
+
+      <div id="searchResults" class="search-results"></div>
+    </div>
+  </section>
+
+  <div id="message" class="message"></div>
+
+  <!-- DASHBOARD -->
+
+  <section id="overview" class="overview">
+
+    <div class="stock-heading">
+      <div>
+        <h2 id="stockName">Stock Name</h2>
+        <p id="stockMeta">Ticker · Market data</p>
+      </div>
+
+      <div>
+        <div class="price" id="currentPrice">--</div>
+        <div class="price-change" id="priceChange">
+          Latest available closing price
+        </div>
+      </div>
+    </div>
+
+    <!-- METRICS -->
+
+    <div class="metric-grid">
+
+      <div class="metric-card">
+        <div class="label">LATEST CLOSE</div>
+        <div class="value" id="metricClose">--</div>
+        <div class="sub">Most recent historical close</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="label">PREDICTED PRICE</div>
+        <div class="value" id="metricForecast">--</div>
+        <div class="sub" id="forecastSub">Forecast horizon</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="label">PREDICTED CHANGE</div>
+        <div class="value" id="metricChange">--</div>
+        <div class="sub">Forecast vs latest close</div>
+      </div>
+
+      <div class="metric-card">
+        <div class="label">MARKET VOLUME</div>
+        <div class="value" id="metricVolume">--</div>
+        <div class="sub">Latest reported volume</div>
+      </div>
+
+    </div>
+
+    <!-- MARKET PERFORMANCE -->
+
+    <div class="section-heading">
+      <h2>Market Performance</h2>
+      <span>Interactive historical analysis</span>
+    </div>
+
+    <div class="chart-controls">
+
+      <div class="control-group">
+        <label for="chartRange">DATE RANGE</label>
+        <select id="chartRange">
+          <option value="1D">1 Day</option>
+          <option value="5D">5 Days</option>
+          <option value="1M">1 Month</option>
+          <option value="3M">3 Months</option>
+          <option value="6M">6 Months</option>
+          <option value="1Y" selected>1 Year</option>
+          <option value="2Y">2 Years</option>
+          <option value="5Y">5 Years</option>
+          <option value="ALL">All Available</option>
+          <option value="CUSTOM">Custom Dates</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="chartView">ANALYSIS VIEW</label>
+        <select id="chartView">
+          <option value="daily" selected>Daily</option>
+          <option value="weekly">Weekly</option>
+          <option value="monthly">Monthly</option>
+          <option value="quarterly">Quarterly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="chartType">CHART STYLE</label>
+        <select id="chartType">
+          <option value="candlestick">Candlestick</option>
+          <option value="line">Line</option>
+          <option value="area">Area</option>
+          <option value="bar">Bar</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="currencySelect">DISPLAY CURRENCY</label>
+        <select id="currencySelect">
+          <option value="INR">INR (₹)</option>
+          <option value="USD">USD ($)</option>
+          <option value="EUR">EUR (€)</option>
+          <option value="GBP">GBP (£)</option>
+          <option value="JPY">JPY (¥)</option>
+          <option value="CAD">CAD ($)</option>
+          <option value="AUD">AUD ($)</option>
+          <option value="CHF">CHF</option>
+          <option value="SGD">SGD ($)</option>
+          <option value="AED">AED</option>
+          <option value="NZD">NZD ($)</option>
+          <option value="CNY">CNY (¥)</option>
+          <option value="HKD">HKD ($)</option>
+          <option value="ZAR">ZAR</option>
+          <option value="KRW">KRW (₩)</option>
+        </select>
+      </div>
+
+      <div class="control-group date-control hidden" id="fromDateGroup">
+        <label for="fromDate">FROM DATE</label>
+        <input type="date" id="fromDate">
+      </div>
+
+      <div class="control-group date-control hidden" id="toDateGroup">
+        <label for="toDate">TO DATE</label>
+        <input type="date" id="toDate">
+      </div>
+
+      <label class="forecast-toggle">
+        <input type="checkbox" id="showForecast" checked>
+        Show AI forecast
+      </label>
+
+      <div class="control-description" id="chartDescription">
+        Daily candles · 1 year of data
+      </div>
+
+    </div>
+
+    <div class="chart-legend">
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#22c55e"></span>
+        Bullish
+      </div>
+
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#fb5368"></span>
+        Bearish
+      </div>
+
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#a78bfa"></span>
+        AI Forecast
+      </div>
+
+      <div class="legend-item">
+        <span class="legend-dot" style="background:#fbbf24"></span>
+        Volume
+      </div>
+    </div>
+
+    <!-- MAIN CHARTS -->
+
+    <div class="chart-grid">
+
+      <section class="panel">
+        <div class="panel-title">
+          <h3>Price History & AI Forecast</h3>
+          <span id="priceChartCaption">Historical + predicted</span>
+        </div>
+
+        <div id="priceChart" class="chart"></div>
+
+        <p class="chart-note">
+          Drag to pan, scroll to zoom, use the range slider below
+          to select a date interval, or double-click to reset.
+        </p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <h3>Trading Volume</h3>
+          <span>Selected view</span>
+        </div>
+
+        <div id="volumeChart" class="chart"></div>
+
+        <p class="chart-note">
+          Volume is displayed only when supplied by the historical data.
+        </p>
+      </section>
+
+    </div>
+
+    <!-- ADVANCED ANALYTICS -->
+
+    <div class="section-heading" id="analytics">
+      <h2>Advanced Stock Analytics</h2>
+      <span id="analyticsCaption">Based on selected range and view</span>
+    </div>
+
+    <div class="chart-grid equal">
+
+      <section class="panel">
+        <div class="panel-title">
+          <h3>Bullish vs Bearish Periods</h3>
+          <span>Selected candles</span>
+        </div>
+
+        <div id="sentimentChart" class="chart"></div>
+
+        <p class="chart-note">
+          Bullish and bearish periods are calculated from
+          the open and close of each selected candle.
+        </p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <h3 id="returnsTitle">Period-wise Returns</h3>
+          <span>Open-to-close return</span>
+        </div>
+
+        <div id="monthlyChart" class="chart"></div>
+
+        <p class="chart-note">
+          Each bar shows the percentage change from the opening
+          to closing price of that period.
+        </p>
+      </section>
+
+    </div>
+
+    <div class="chart-grid equal">
+
+      <section class="panel">
+        <div class="panel-title">
+          <h3>Period Performance</h3>
+          <span>Selected analysis view</span>
+        </div>
+
+        <div id="quarterChart" class="chart"></div>
+
+        <p class="chart-note">
+          Compares the closing price of each aggregated period.
+        </p>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <h3>Closing Price Trend</h3>
+          <span>Selected analysis view</span>
+        </div>
+
+        <div id="monthlyPriceChart" class="chart"></div>
+
+        <p class="chart-note">
+          The closing-price trend is recalculated when you change
+          the date range or analysis view.
+        </p>
+      </section>
+
+    </div>
+
+    <!-- COMPANY PROFILE -->
+
+    <section class="panel company-profile" id="companyProfile">
+
+      <div class="company-header">
+        <div>
+          <div class="eyebrow">COMPANY INTELLIGENCE</div>
+          <h2 id="profileName">Company Overview</h2>
+          <p id="profileMeta">Company information</p>
+        </div>
+      </div>
+
+      <div class="company-description">
+        <h3>About the Company</h3>
+        <p id="companyDescription">
+          Search for a stock to view company information.
+        </p>
+      </div>
+
+      <div class="facts-grid" id="companyFacts"></div>
+      <div class="company-financials facts-grid" id="companyFinancials"></div>
+
+      <a
+        id="companyWebsite"
+        class="website-link hidden"
+        href="#"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Visit Official Website ↗
+      </a>
+
+    </section>
+
+    <!-- INDICATORS -->
+
+    <div class="two-grid" id="indicators">
+
+      <section class="panel">
+        <div class="panel-title">
+          <h3>Technical Indicators</h3>
+          <span>Market analysis</span>
+        </div>
+
+        <div class="indicator-grid" id="indicatorGrid"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <h3>Model Performance</h3>
+          <span>Linear Regression</span>
+        </div>
+
+        <div class="indicator-grid" id="performanceGrid"></div>
+      </section>
+
+    </div>
+
+    <!-- FORECAST -->
+
+    <div class="two-grid" id="forecastSection">
+
+      <section class="panel">
+        <div class="panel-title">
+          <h3>AI Forecast Schedule</h3>
+          <span>Predicted prices</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>DATE</th>
+                <th>PREDICTED PRICE</th>
+              </tr>
+            </thead>
+
+            <tbody id="forecastTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">
+          <h3>AI Model Explanation</h3>
+          <span>How it works</span>
+        </div>
+
+        <p class="explanation" id="modelExplanation">
+          Model explanation will appear after analysis.
+        </p>
+
+        <p class="explanation">
+          <strong>Important:</strong>
+          Forecasts are estimates based on historical data,
+          not guaranteed future prices or investment recommendations.
+        </p>
+      </section>
+
+    </div>
+
+  </section>
+
+  <!-- ADVANCED STOCK INTELLIGENCE -->
+
+  <section class="panel" id="advancedStockTools">
+
+    <div class="section-heading">
+      <div>
+        <h2>Advanced Stock Intelligence</h2>
+        <span>Additional information derived from available historical data</span>
+      </div>
+    </div>
+
+    <div class="advanced-grid">
+
+      <div class="advanced-card">
+        <span>Latest Available Historical Price</span>
+        <h2 id="liveStockPrice">--</h2>
+        <p id="liveStockChange">Waiting for stock analysis...</p>
+        <small id="liveQuoteTime"></small>
+      </div>
+
+      <div class="advanced-card">
+        <span>Previous Close</span>
+        <h2 id="previousStockClose">--</h2>
+        <p>Previous available historical session</p>
+      </div>
+
+      <div class="advanced-card">
+        <span>Detected Patterns</span>
+        <h2 id="patternCount">--</h2>
+        <p>Heuristic candlestick patterns</p>
+      </div>
+
+    </div>
+
+    <div class="advanced-card">
+      <div class="section-heading">
+        <div>
+          <h3>Intraday Market Analysis</h3>
+          <p>Intraday OHLC data requires a separate backend data source.</p>
+        </div>
+      </div>
+
+      <div class="unavailable" id="intradayMessage">
+        Intraday candles are not available through the current backend endpoints.
+        This section will not display fabricated live or intraday prices.
+      </div>
+    </div>
+
+    <div class="advanced-card">
+      <h3>Candlestick Pattern Recognition</h3>
+      <p>Patterns detected from available historical OHLC data.</p>
+
+      <div id="patternList">
+        <p>Search a stock to detect patterns.</p>
+      </div>
+
+      <small>
+        Patterns are heuristic signals and do not guarantee
+        future price movements.
+      </small>
+    </div>
+
+    <div class="advanced-card">
+      <div class="section-heading">
+        <div>
+          <h3>AI Forecast Horizons</h3>
+          <p>The current prediction endpoint returns a 7-day forecast.</p>
+        </div>
+      </div>
+
+      <div class="unavailable" id="horizonSummary">
+        Only the forecast returned by your existing
+        /api/predict endpoint is shown. Longer forecast horizons
+        are not generated or simulated by this dashboard.
+      </div>
+    </div>
+
+  </section>
+
+  <footer class="footer">
+    StockIQ · AI-powered stock analysis · Historical market data may be delayed or incomplete.
+  </footer>
+
+</main>
+
+<script>
+/* =========================================
+   1. CONFIGURATION
+========================================= */
+
+const API = "http://127.0.0.1:8000";
+
+const $ = id => document.getElementById(id);
+
+const COUNTRY_CURRENCIES = {
+  IN:"INR",
+  US:"USD",
+  GB:"GBP",
+  DE:"EUR",
+  FR:"EUR",
+  JP:"JPY",
+  CA:"CAD",
+  AU:"AUD",
+  CH:"CHF",
+  SG:"SGD",
+  AE:"AED",
+  NZ:"NZD",
+  CN:"CNY",
+  HK:"HKD",
+  ZA:"ZAR",
+  KR:"KRW"
+};
+
+const CURRENCY_LOCALES = {
+  INR:"en-IN",
+  USD:"en-US",
+  EUR:"de-DE",
+  GBP:"en-GB",
+  JPY:"ja-JP",
+  CAD:"en-CA",
+  AUD:"en-AU",
+  CHF:"de-CH",
+  SGD:"en-SG",
+  AED:"en-AE",
+  NZD:"en-NZ",
+  CNY:"zh-CN",
+  HKD:"zh-HK",
+  ZAR:"en-ZA",
+  KRW:"ko-KR"
+};
+
+const RANGE_MONTHS = {
+  "1M":1,
+  "3M":3,
+  "6M":6,
+  "1Y":12,
+  "2Y":24,
+  "5Y":60
+};
+
+const VIEW_LABELS = {
+  daily:"Daily",
+  weekly:"Weekly",
+  monthly:"Monthly",
+  quarterly:"Quarterly",
+  yearly:"Yearly"
+};
+
+const VIEW_DESCRIPTIONS = {
+  daily:"Each candle represents one trading day.",
+  weekly:"Each candle represents one trading week.",
+  monthly:"Each candle represents one calendar month.",
+  quarterly:"Each candle represents one calendar quarter.",
+  yearly:"Each candle represents one calendar year."
+};
+
+let selectedCountry = "";
+let currentCurrency = "";
+let sourceCurrency = "";
+let currencyRate = null;
+let currencyAvailable = false;
+
+let lastHistory = [];
+let lastForecast = [];
+let lastStockData = null;
+let lastPredictionData = null;
+let lastCompanyData = null;
+
+let selectedRange = "1Y";
+let selectedView = "daily";
+let selectedChartType = "candlestick";
+let currentSymbol = "";
+
+let analysisRequestId = 0;
+let currencyRequestId = 0;
+
+
+/* =========================================
+   2. GENERAL HELPERS
+========================================= */
+
+function formatNumber(value,decimals=2) {
+  const n = Number(value);
+
+  if(!Number.isFinite(n)) return "--";
+
+  return n.toLocaleString("en-US",{
+    minimumFractionDigits:decimals,
+    maximumFractionDigits:decimals
+  });
+}
+
+function formatCompact(value) {
+  const n = Number(value);
+
+  if(!Number.isFinite(n)) return "--";
+
+  return new Intl.NumberFormat("en-US",{
+    notation:"compact",
+    maximumFractionDigits:2
+  }).format(n);
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
+}
+
+function validNumber(value) {
+  if(value === null || value === undefined || value === "") {
+    return null;
+  }
+
+  const n = Number(value);
+
+  return Number.isFinite(n) ? n : null;
+}
+
+function parseDate(value) {
+  if(!value) return null;
+
+  const match = String(value).match(/^(\d{4})-(\d{2})-(\d{2})/);
+
+  if(match) {
+    return new Date(+match[1],+match[2]-1,+match[3]);
+  }
+
+  const date = new Date(value);
+
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function dateKey(date) {
+  return [
+    date.getFullYear(),
+    String(date.getMonth()+1).padStart(2,"0"),
+    String(date.getDate()).padStart(2,"0")
+  ].join("-");
+}
+
+function getRowDate(row) {
+  return row.date ?? row.Date ?? row.datetime ?? row.Datetime;
+}
+
+function getOpen(row) {
+  return validNumber(row.open ?? row.Open);
+}
+
+function getHigh(row) {
+  return validNumber(row.high ?? row.High);
+}
+
+function getLow(row) {
+  return validNumber(row.low ?? row.Low);
+}
+
+function getClose(row) {
+  return validNumber(row.close ?? row.Close);
+}
+
+function getVolume(row) {
+  return validNumber(row.volume ?? row.Volume);
+}
+
+function getHistoricalRows(data) {
+  if(Array.isArray(data)) return data;
+  if(Array.isArray(data?.data)) return data.data;
+  if(Array.isArray(data?.history)) return data.history;
+  if(Array.isArray(data?.historical)) return data.historical;
+
+  return [];
+}
+
+function getForecastRows(data) {
+  const rows =
+    data?.forecast ??
+    data?.predictions ??
+    data?.forecasts ??
+    [];
+
+  return Array.isArray(rows) ? rows : [];
+}
+
+function getForecastValue(row) {
+  return validNumber(
+    row?.predicted_close ??
+    row?.predicted_price ??
+    row?.close ??
+    row?.price
+  );
+}
+
+function getCurrencyText() {
+  return currentCurrency || sourceCurrency || "";
+}
+
+function getDisplayPriceLabel() {
+  return getCurrencyText()
+    ? `Price (${getCurrencyText()})`
+    : "Price";
+}
+
+
+/* =========================================
+   3. CURRENCY FORMATTING
+========================================= */
+
+function convertValue(value) {
+  const n = validNumber(value);
+
+  if(n === null) return null;
+
+  if(!sourceCurrency || !currentCurrency) return null;
+
+  if(sourceCurrency === currentCurrency) return n;
+
+  if(!currencyAvailable || !Number.isFinite(currencyRate)) {
+    return null;
+  }
+
+  return n * currencyRate;
+}
+
+function formatMoney(value,compact=false) {
+  const converted = convertValue(value);
+
+  if(converted === null) return "--";
+
+  try {
+    return new Intl.NumberFormat(
+      CURRENCY_LOCALES[currentCurrency] || "en-US",
+      {
+        style:"currency",
+        currency:currentCurrency,
+        notation:compact ? "compact" : "standard",
+        maximumFractionDigits:2
+      }
+    ).format(converted);
+
+  } catch {
+    return `${currentCurrency} ${formatNumber(converted)}`;
+  }
+}
+
+function formatOriginalMoney(value) {
+  const n = validNumber(value);
+
+  if(n === null || !sourceCurrency) return "--";
+
+  try {
+    return new Intl.NumberFormat("en-US",{
+      style:"currency",
+      currency:sourceCurrency,
+      maximumFractionDigits:2
+    }).format(n);
+
+  } catch {
+    return `${sourceCurrency} ${formatNumber(n)}`;
+  }
+}
+
+
+/* =========================================
+   4. COUNTRY SELECTION
+========================================= */
+
+function initializeCountrySelection() {
+  let savedCountry = "";
+
+  try {
+    savedCountry = localStorage.getItem("stockiq-country") || "";
+  } catch {}
+
+  if(savedCountry && COUNTRY_CURRENCIES[savedCountry]) {
+    selectedCountry = savedCountry;
+    applyCountry(savedCountry);
+    return;
+  }
+
+  $("countryModal").classList.remove("hidden");
+  document.body.classList.add("country-required");
+}
+
+function applyCountry(countryCode) {
+  const currency = COUNTRY_CURRENCIES[countryCode];
+
+  if(!currency) return false;
+
+  selectedCountry = countryCode;
+  currentCurrency = currency;
+
+  $("currencySelect").value = currency;
+
+  $("countryModal").classList.add("hidden");
+  document.body.classList.remove("country-required");
+
+  return true;
+}
+
+$("saveCountry").addEventListener("click",()=>{
+  const country = $("userCountry").value;
+
+  if(!country || !COUNTRY_CURRENCIES[country]) {
+    alert("Please select your country before continuing.");
+    return;
+  }
+
+  try {
+    localStorage.setItem("stockiq-country",country);
+  } catch {
+    showMessage(
+      "Your browser could not save the country selection. You can still continue, but may need to select your country again later.",
+      "info"
+    );
+  }
+
+  applyCountry(country);
+});
+
+function requireCountry() {
+  if(selectedCountry && COUNTRY_CURRENCIES[selectedCountry]) {
+    return true;
+  }
+
+  $("countryModal").classList.remove("hidden");
+  document.body.classList.add("country-required");
+
+  showMessage("Please select your country before analyzing stocks.");
+
+  return false;
+}
+
+
+/* =========================================
+   5. CURRENCY CONVERSION
+========================================= */
+
+async function updateCurrency(source) {
+  const requestId = ++currencyRequestId;
+
+  sourceCurrency = String(source || "").trim().toUpperCase();
+  currentCurrency = $("currencySelect").value;
+
+  currencyRate = null;
+  currencyAvailable = false;
+
+  if(!sourceCurrency) {
+    showMessage(
+      "The original currency was not provided by the backend. Currency conversion is unavailable, so prices will not be assigned an assumed currency.",
+      "info"
+    );
+    return false;
+  }
+
+  if(sourceCurrency === currentCurrency) {
+    currencyRate = 1;
+    currencyAvailable = true;
+    return true;
+  }
+
+  try {
+    const response = await fetch(
+      `https://open.er-api.com/v6/latest/${encodeURIComponent(sourceCurrency)}`
+    );
+
+    if(!response.ok) {
+      throw new Error("Exchange rate request failed.");
+    }
+
+    const data = await response.json();
+
+    const rate = Number(data?.rates?.[currentCurrency]);
+
+    if(data.result !== "success" || !Number.isFinite(rate) || rate <= 0) {
+      throw new Error("Exchange rate not available.");
+    }
+
+    if(requestId !== currencyRequestId) return false;
+
+    currencyRate = rate;
+    currencyAvailable = true;
+
+    return true;
+
+  } catch(error) {
+    if(requestId !== currencyRequestId) return false;
+
+    currencyRate = null;
+    currencyAvailable = false;
+
+    showMessage(
+      `Could not convert ${sourceCurrency} to ${currentCurrency}. Currency conversion is unavailable. Values requiring conversion will show as unavailable instead of displaying misleading prices.`,
+      "info"
+    );
+
+    return false;
+  }
+}
+
+
+/* =========================================
+   6. MESSAGES AND API
+========================================= */
+
+function showMessage(message,type="error") {
+  $("message").textContent = message;
+  $("message").className = "message " + type;
+}
+
+function clearMessage() {
+  $("message").textContent = "";
+  $("message").className = "message";
+}
+
+function setLoading(loading) {
+  $("searchButton").disabled = loading;
+  $("searchButton").textContent =
+    loading ? "Analyzing..." : "Analyze Stock ↗";
+}
+
+async function apiRequest(url) {
+  const response = await fetch(url);
+
+  let data;
+
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error("Backend returned an invalid response.");
+  }
+
+  if(!response.ok) {
+    throw new Error(
+      data?.detail ||
+      data?.message ||
+      `Request failed (${response.status})`
+    );
+  }
+
+  return data;
+}
+
+async function checkBackend() {
+  try {
+    await apiRequest(`${API}/api/health`);
+    $("connectionStatus").textContent = "API Connected";
+  } catch {
+    $("connectionStatus").textContent = "API Disconnected";
+  }
+}
+
+
+/* =========================================
+   7. THEME
+========================================= */
+
+function getColors() {
+  const light = document.body.classList.contains("light-theme");
+
+  return {
+    font:light ? "#64758c" : "#9aacc4",
+    grid:light
+      ? "rgba(100,120,150,.15)"
+      : "rgba(148,163,184,.12)",
+    paper:"rgba(0,0,0,0)",
+    plot:"rgba(0,0,0,0)"
+  };
+}
+
+function applyTheme(theme) {
+  const light = theme === "light";
+
+  document.body.classList.toggle("light-theme",light);
+
+  $("themeIcon").textContent = light ? "☾" : "☀";
+  $("themeText").textContent = light ? "Dark Mode" : "Light Mode";
+
+  try {
+    localStorage.setItem("stockiq-theme",theme);
+  } catch {}
+
+  refreshChartTheme();
+}
+
+function refreshChartTheme() {
+  if(!window.Plotly) return;
+
+  const c = getColors();
+
+  [
+    "priceChart",
+    "volumeChart",
+    "sentimentChart",
+    "monthlyChart",
+    "quarterChart",
+    "monthlyPriceChart"
+  ].forEach(id=>{
+    const el = $(id);
+
+    if(el && el.data) {
+      Plotly.relayout(el,{
+        paper_bgcolor:c.paper,
+        plot_bgcolor:c.plot,
+        "font.color":c.font,
+        "xaxis.gridcolor":c.grid,
+        "yaxis.gridcolor":c.grid
+      }).catch(()=>{});
+    }
+  });
+}
+
+let savedTheme = "dark";
+
+try {
+  savedTheme = localStorage.getItem("stockiq-theme") || "dark";
+} catch {}
+
+applyTheme(savedTheme);
+
+$("themeToggle").addEventListener("click",()=>{
+  applyTheme(
+    document.body.classList.contains("light-theme")
+      ? "dark"
+      : "light"
+  );
+});
+
+
+/* =========================================
+   8. NAVIGATION
+========================================= */
+
+document.querySelectorAll(".nav-link").forEach(link=>{
+  link.addEventListener("click",()=>{
+    document.querySelectorAll(".nav-link").forEach(item=>{
+      item.classList.remove("active");
+    });
+
+    link.classList.add("active");
+  });
+});
+
+
+/* =========================================
+   9. RANGE FILTER
+========================================= */
+
+function getFilteredHistory() {
+  if(!lastHistory.length) return [];
+
+  const sorted = [...lastHistory].sort((a,b)=>{
+    return parseDate(getRowDate(a)) - parseDate(getRowDate(b));
+  });
+
+  if(selectedRange === "ALL") return sorted;
+
+  const latest = parseDate(
+    getRowDate(sorted[sorted.length-1])
+  );
+
+  if(!latest) return sorted;
+
+  if(selectedRange === "CUSTOM") {
+    const fromValue = $("fromDate").value;
+    const toValue = $("toDate").value;
+
+    if(!fromValue || !toValue) return [];
+
+    const from = parseDate(fromValue);
+    const to = parseDate(toValue);
+
+    if(!from || !to || from > to) return [];
+
+    return sorted.filter(row=>{
+      const date = parseDate(getRowDate(row));
+      return date && date >= from && date <= to;
+    });
+  }
+
+  if(selectedRange === "1D") return sorted.slice(-1);
+  if(selectedRange === "5D") return sorted.slice(-5);
+
+  const start = new Date(latest);
+
+  start.setMonth(
+    start.getMonth() - (RANGE_MONTHS[selectedRange] || 12)
+  );
+
+  return sorted.filter(row=>{
+    const date = parseDate(getRowDate(row));
+    return date && date >= start && date <= latest;
+  });
+}
+
+
+/* =========================================
+   10. AGGREGATE HISTORICAL DATA
+========================================= */
+
+function aggregateHistory(rows,view) {
+  const normalized = rows.map(row=>({
+    date:getRowDate(row),
+    open:getOpen(row),
+    high:getHigh(row),
+    low:getLow(row),
+    close:getClose(row),
+    volume:getVolume(row)
+  })).filter(row=>
+    row.date &&
+    [row.open,row.high,row.low,row.close].every(Number.isFinite)
+  );
+
+  if(view === "daily") return normalized;
+
+  const groups = new Map();
+
+  normalized.forEach(row=>{
+    const date = parseDate(row.date);
+
+    if(!date) return;
+
+    let key;
+
+    if(view === "weekly") {
+      const weekStart = new Date(date);
+      const day = weekStart.getDay();
+
+      weekStart.setDate(
+        weekStart.getDate() - (day === 0 ? 6 : day-1)
+      );
+
+      key = dateKey(weekStart);
+
+    } else if(view === "monthly") {
+      key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`;
+
+    } else if(view === "quarterly") {
+      const quarter = Math.floor(date.getMonth()/3)+1;
+      key = `${date.getFullYear()}-Q${quarter}`;
+
+    } else {
+      key = String(date.getFullYear());
+    }
+
+    if(!groups.has(key)) {
+      groups.set(key,{
+        date:key,
+        open:row.open,
+        high:row.high,
+        low:row.low,
+        close:row.close,
+        volume:row.volume
+      });
+
+    } else {
+      const group = groups.get(key);
+
+      group.high = Math.max(group.high,row.high);
+      group.low = Math.min(group.low,row.low);
+      group.close = row.close;
+
+      if(group.volume !== null && row.volume !== null) {
+        group.volume += row.volume;
+      } else {
+        group.volume = null;
+      }
+    }
+  });
+
+  return [...groups.values()].sort((a,b)=>
+    a.date.localeCompare(b.date)
+  );
+}
+
+
+/* =========================================
+   11. CHART REFRESH
+========================================= */
+
+function renderInteractiveCharts() {
+  if(!lastHistory.length) return;
+
+  const filtered = getFilteredHistory();
+
+  if(!filtered.length) {
+    showMessage(
+      selectedRange === "CUSTOM"
+        ? "Choose valid From and To dates. The From date must not be after the To date."
+        : "No records are available for this date range. Try a longer range.",
+      "info"
+    );
+    return;
+  }
+
+  const aggregated = aggregateHistory(filtered,selectedView);
+
+  if(!aggregated.length) {
+    showMessage("Unable to aggregate this historical data.","info");
+    return;
+  }
+
+  clearMessage();
+
+  const rangeName = {
+    "1D":"latest trading day",
+    "5D":"latest 5 trading days",
+    "1M":"1 month",
+    "3M":"3 months",
+    "6M":"6 months",
+    "1Y":"1 year",
+    "2Y":"2 years",
+    "5Y":"5 years",
+    "ALL":"all available history",
+    "CUSTOM":"custom date range"
+  }[selectedRange];
+
+  $("chartDescription").textContent =
+    `${VIEW_DESCRIPTIONS[selectedView]} Showing ${rangeName}.`;
+
+  if(selectedRange === "1D" || selectedRange === "5D") {
+    $("chartDescription").textContent +=
+      " Daily historical records are shown, not intraday candles.";
+  }
+
+  $("priceChartCaption").textContent =
+    `${VIEW_LABELS[selectedView]} · ${aggregated.length} periods`;
+
+  $("analyticsCaption").textContent =
+    `${VIEW_LABELS[selectedView]} analysis · ${rangeName}`;
+
+  const forecastForChart =
+    selectedView === "daily" && $("showForecast").checked
+      ? lastForecast
+      : [];
+
+  drawPriceChart(aggregated,forecastForChart);
+  drawVolumeChart(aggregated);
+  drawAdvancedAnalytics(aggregated);
+
+  requestAnimationFrame(()=>{
+    resizeCharts();
+  });
+}
+
+
+/* =========================================
+   12. COMMON CHART LAYOUT
+========================================= */
+
+function baseChartLayout(extra={}) {
+  const c = getColors();
+
+  return {
+    paper_bgcolor:c.paper,
+    plot_bgcolor:c.plot,
+    font:{
+      color:c.font,
+      size:10
+    },
+    margin:{
+      t:25,
+      r:25,
+      b:65,
+      l:60
+    },
+    autosize:true,
+    hovermode:"x unified",
+    dragmode:"pan",
+    xaxis:{
+      gridcolor:c.grid,
+      zerolinecolor:c.grid,
+      automargin:true,
+      showspikes:true,
+      spikemode:"across",
+      spikesnap:"cursor"
+    },
+    yaxis:{
+      gridcolor:c.grid,
+      zerolinecolor:c.grid,
+      automargin:true,
+      fixedrange:false,
+      side:"right"
+    },
+    ...extra
+  };
+}
+
+const CHART_CONFIG = {
+  responsive:true,
+  displaylogo:false,
+  scrollZoom:true,
+  doubleClick:"reset",
+  displayModeBar:true,
+  modeBarButtonsToRemove:[
+    "select2d",
+    "lasso2d"
+  ]
+};
+
+function renderPlot(id,traces,layout) {
+  return Plotly.react(
+    $(id),
+    traces,
+    layout,
+    CHART_CONFIG
+  );
+}
+
+
+/* =========================================
+   13. MAIN PRICE CHART
+========================================= */
+
+function drawPriceChart(rows,forecast) {
+  const dates = rows.map(row=>row.date);
+  const closes = rows.map(row=>convertValue(row.close));
+
+  const traces = [];
+
+  if(selectedChartType === "candlestick") {
+    traces.push({
+      type:"candlestick",
+      name:"Historical Price",
+      x:dates,
+      open:rows.map(row=>convertValue(row.open)),
+      high:rows.map(row=>convertValue(row.high)),
+      low:rows.map(row=>convertValue(row.low)),
+      close:closes,
+      increasing:{
+        line:{color:"#22c55e",width:1.3},
+        fillcolor:"#22c55e"
+      },
+      decreasing:{
+        line:{color:"#fb5368",width:1.3},
+        fillcolor:"#fb5368"
+      },
+      whiskerwidth:.5
+    });
+
+  } else if(selectedChartType === "bar") {
+    traces.push({
+      type:"bar",
+      name:"Closing Price",
+      x:dates,
+      y:closes,
+      marker:{
+        color:rows.map(row=>
+          row.close >= row.open ? "#22c55e" : "#fb5368"
+        )
+      },
+      hovertemplate:
+        "%{x}<br>Close: %{y:,.2f}<extra></extra>"
+    });
+
+  } else {
+    const isArea = selectedChartType === "area";
+
+    traces.push({
+      type:"scatter",
+      mode:"lines",
+      name:"Closing Price",
+      x:dates,
+      y:closes,
+      line:{
+        color:"#36e0c1",
+        width:2.5
+      },
+      fill:isArea ? "tozeroy" : "none",
+      fillcolor:"rgba(54,224,193,.12)",
+      hovertemplate:
+        "%{x}<br>Close: %{y:,.2f}<extra></extra>"
+    });
+  }
+
+  const forecastDates = forecast
+    .map(row=>row.date)
+    .filter(Boolean);
+
+  const forecastValues = forecast.map(row=>
+    convertValue(getForecastValue(row))
+  );
+
+  if(
+    forecastDates.length &&
+    forecastDates.length === forecastValues.length &&
+    forecastValues.every(Number.isFinite)
+  ) {
+    traces.push({
+      type:"scatter",
+      mode:"lines+markers",
+      name:"AI Forecast",
+      x:[dates[dates.length-1],...forecastDates],
+      y:[closes[closes.length-1],...forecastValues],
+      line:{
+        color:"#a78bfa",
+        width:3,
+        dash:"dot"
+      },
+      marker:{
+        color:"#a78bfa",
+        size:6
+      },
+      hovertemplate:
+        "%{x}<br>Forecast: %{y:,.2f}<extra></extra>"
+    });
+  }
+
+  const layout = baseChartLayout({
+    margin:{t:25,r:30,b:85,l:65},
+
+    xaxis:{
+      type:"date",
+      gridcolor:getColors().grid,
+      title:{text:"Date"},
+      automargin:true,
+      rangeslider:{
+        visible:true,
+        thickness:.07,
+        bgcolor:getColors().plot,
+        bordercolor:getColors().grid
+      },
+      showspikes:true,
+      spikemode:"across",
+      spikesnap:"cursor"
+    },
+
+    yaxis:{
+      title:{text:getDisplayPriceLabel()},
+      side:"right",
+      autorange:true,
+      fixedrange:false,
+      tickformat:",.2f",
+      gridcolor:getColors().grid,
+      automargin:true
+    },
+
+    legend:{
+      orientation:"h",
+      y:1.12
+    }
+  });
+
+  renderPlot("priceChart",traces,layout);
+
+  $("priceChartCaption").textContent =
+    `${VIEW_LABELS[selectedView]} · ${selectedChartType} · ${rows.length} periods`;
+}
+
+
+/* =========================================
+   14. VOLUME CHART
+========================================= */
+
+function drawVolumeChart(rows) {
+  const available = rows.filter(row=>
+    row.volume !== null && Number.isFinite(row.volume)
+  );
+
+  if(!available.length) {
+    renderPlot("volumeChart",[],baseChartLayout({
+      annotations:[{
+        text:"Volume data not available",
+        showarrow:false
+      }],
+      xaxis:{visible:false},
+      yaxis:{visible:false}
+    }));
+
+    return;
+  }
+
+  const colors = available.map(row=>
+    row.close >= row.open ? "#22c55e" : "#fb5368"
+  );
+
+  renderPlot("volumeChart",[{
+    type:"bar",
+    name:"Trading Volume",
+    x:available.map(row=>row.date),
+    y:available.map(row=>row.volume),
+    marker:{
+      color:colors,
+      opacity:.85
+    },
+    hovertemplate:
+      "%{x}<br>Volume: %{y:,.0f}<extra></extra>"
+  }],baseChartLayout({
+    margin:{t:20,r:15,b:60,l:65},
+    xaxis:{
+      title:{text:"Date"},
+      gridcolor:getColors().grid,
+      automargin:true
+    },
+    yaxis:{
+      title:{text:"Trading Volume"},
+      tickformat:"~s",
+      gridcolor:getColors().grid,
+      automargin:true
+    },
+    showlegend:false
+  }));
+}
+
+
+/* =========================================
+   15. ADVANCED ANALYTICS
+========================================= */
+
+function drawAdvancedAnalytics(rows) {
+  const valid = rows.filter(row=>
+    [row.open,row.high,row.low,row.close].every(Number.isFinite)
+  );
+
+  if(!valid.length) {
+    showEmptyAnalytics();
+    return;
+  }
+
+  const c = getColors();
+
+  let bullish = 0;
+  let bearish = 0;
+  let unchanged = 0;
+
+  valid.forEach(row=>{
+    if(row.close > row.open) bullish++;
+    else if(row.close < row.open) bearish++;
+    else unchanged++;
+  });
+
+  /* BULLISH / BEARISH */
+
+  renderPlot("sentimentChart",[{
+    type:"pie",
+    hole:.66,
+    labels:["Bullish","Bearish","Unchanged"],
+    values:[bullish,bearish,unchanged],
+    marker:{
+      colors:["#22c55e","#fb5368","#60a5fa"]
+    },
+    textinfo:"label+percent",
+    hovertemplate:
+      "%{label}: %{value} periods (%{percent})<extra></extra>"
+  }],{
+    paper_bgcolor:c.paper,
+    plot_bgcolor:c.plot,
+    font:{color:c.font,size:10},
+    margin:{t:15,r:15,b:15,l:15},
+    showlegend:false,
+    annotations:[{
+      text:`${valid.length}<br><sup>Periods</sup>`,
+      showarrow:false,
+      font:{size:15,color:c.font}
+    }]
+  });
+
+  /* PERIOD RETURNS */
+
+  const returns = valid.map(row=>
+    row.open !== 0
+      ? ((row.close-row.open)/row.open)*100
+      : null
+  );
+
+  const labels = valid.map(row=>row.date);
+
+  $("returnsTitle").textContent =
+    `${VIEW_LABELS[selectedView]} Returns`;
+
+  renderPlot("monthlyChart",[{
+    type:"bar",
+    x:labels,
+    y:returns,
+    marker:{
+      color:returns.map(value=>
+        value === null
+          ? "#64748b"
+          : value >= 0
+            ? "#22c55e"
+            : "#fb5368"
+      )
+    },
+    hovertemplate:
+      "%{x}<br>Return: %{y:.2f}%<extra></extra>"
+  }],baseChartLayout({
+    margin:{t:20,r:15,b:75,l:60},
+    xaxis:{
+      title:{text:"Period"},
+      tickangle:-35,
+      gridcolor:c.grid,
+      automargin:true
+    },
+    yaxis:{
+      title:{text:"Return (%)"},
+      zeroline:true,
+      gridcolor:c.grid,
+      automargin:true
+    },
+    showlegend:false
+  }));
+
+  /* PERIOD PERFORMANCE */
+
+  renderPlot("quarterChart",[{
+    type:"bar",
+    x:labels,
+    y:valid.map(row=>convertValue(row.close)),
+    marker:{
+      color:valid.map(row=>
+        row.close >= row.open ? "#38bdf8" : "#8b5cf6"
+      ),
+      opacity:.9
+    },
+    hovertemplate:
+      "%{x}<br>Close: %{y:,.2f}<extra></extra>"
+  }],baseChartLayout({
+    margin:{t:20,r:15,b:75,l:65},
+    xaxis:{
+      title:{text:"Period"},
+      tickangle:-35,
+      gridcolor:c.grid,
+      automargin:true
+    },
+    yaxis:{
+      title:{text:getDisplayPriceLabel()},
+      gridcolor:c.grid,
+      automargin:true
+    },
+    showlegend:false
+  }));
+
+  /* CLOSING PRICE TREND */
+
+  renderPlot("monthlyPriceChart",[{
+    type:"scatter",
+    mode:"lines+markers",
+    name:"Closing Price",
+    x:labels,
+    y:valid.map(row=>convertValue(row.close)),
+    line:{
+      color:"#60a5fa",
+      width:3
+    },
+    marker:{
+      color:"#36e0c1",
+      size:5
+    },
+    hovertemplate:
+      "%{x}<br>Close: %{y:,.2f}<extra></extra>"
+  }],baseChartLayout({
+    margin:{t:20,r:15,b:75,l:65},
+    xaxis:{
+      title:{text:"Date"},
+      tickangle:-35,
+      gridcolor:c.grid,
+      automargin:true
+    },
+    yaxis:{
+      title:{text:getDisplayPriceLabel()},
+      gridcolor:c.grid,
+      automargin:true
+    },
+    showlegend:false
+  }));
+}
+
+function showEmptyAnalytics() {
+  [
+    "sentimentChart",
+    "monthlyChart",
+    "quarterChart",
+    "monthlyPriceChart"
+  ].forEach(id=>{
+    renderPlot(id,[],baseChartLayout({
+      annotations:[{
+        text:"Not enough data",
+        showarrow:false
+      }],
+      xaxis:{visible:false},
+      yaxis:{visible:false}
+    }));
+  });
+}
+
+
+/* =========================================
+   16. DASHBOARD DISPLAY
+========================================= */
+
+function displayDashboard(symbol,stockData,predictionData) {
+  const history = getHistoricalRows(stockData);
+
+  const validHistory = history.filter(row=>{
+    const date = parseDate(getRowDate(row));
+    return date && getClose(row) !== null;
+  }).sort((a,b)=>
+    parseDate(getRowDate(a))-parseDate(getRowDate(b))
+  );
+
+  if(!validHistory.length) {
+    throw new Error("No valid historical stock data was returned.");
+  }
+
+  lastHistory = validHistory;
+  lastForecast = getForecastRows(predictionData);
+
+  currentSymbol =
+    predictionData.symbol ||
+    stockData.symbol ||
+    symbol;
+
+  const latest = validHistory[validHistory.length-1];
+
+  const previous = validHistory.length > 1
+    ? validHistory[validHistory.length-2]
+    : null;
+
+  const lastClose =
+    validNumber(predictionData.last_close) ??
+    getClose(latest);
+
+  $("stockName").textContent =
+    predictionData.company_name ||
+    stockData.company_name ||
+    currentSymbol;
+
+  $("stockMeta").textContent =
+    `${currentSymbol} · ${getCurrencyText()} · Latest available historical data`;
+
+  $("currentPrice").textContent = formatMoney(lastClose);
+  $("metricClose").textContent = formatMoney(lastClose);
+
+  const previousClose = previous ? getClose(previous) : null;
+
+  const change = previousClose !== null
+    ? getClose(latest)-previousClose
+    : null;
+
+  const percent = previousClose !== null && previousClose !== 0
+    ? change/previousClose*100
+    : null;
+
+  $("priceChange").textContent = percent === null
+    ? "Latest available closing price"
+    : `${change >= 0 ? "+" : ""}${formatMoney(change)} (${formatNumber(percent)}%) from previous close`;
+
+  $("priceChange").className =
+    "price-change " +
+    (change === null ? "" : change >= 0 ? "positive" : "negative");
+
+  const finalForecast = lastForecast.length
+    ? getForecastValue(lastForecast[lastForecast.length-1])
+    : null;
+
+  $("metricForecast").textContent =
+    finalForecast !== null
+      ? formatMoney(finalForecast)
+      : "--";
+
+  $("forecastSub").textContent = lastForecast.length
+    ? `After ${lastForecast.length} forecast records`
+    : "No forecast data";
+
+  const predictedPercent =
+    finalForecast !== null && lastClose !== 0
+      ? ((finalForecast-lastClose)/lastClose)*100
+      : null;
+
+  $("metricChange").textContent =
+    predictedPercent !== null
+      ? `${predictedPercent >= 0 ? "+" : ""}${formatNumber(predictedPercent)}%`
+      : "--";
+
+  $("metricChange").className =
+    "value " +
+    (predictedPercent === null
+      ? ""
+      : predictedPercent >= 0 ? "positive" : "negative");
+
+  $("metricVolume").textContent =
+    getVolume(latest) === null
+      ? "--"
+      : formatCompact(getVolume(latest));
+
+  displayIndicators(predictionData.insights || {});
+  displayPerformance(predictionData.metrics || {});
+  displayForecastTable(lastForecast);
+
+  $("modelExplanation").textContent =
+    predictionData.explanation ||
+    "The Linear Regression model uses historical stock data and derived features to estimate future closing prices.";
+
+  $("overview").style.display = "block";
+
+  updateAdvancedSummary(validHistory);
+
+  renderInteractiveCharts();
+}
+
+
+/* =========================================
+   17. TECHNICAL INDICATORS
+========================================= */
+
+function displayIndicators(insights) {
+  const items = [
+    ["SMA 20",insights.sma20,"money"],
+    ["SMA 50",insights.sma50,"money"],
+    ["RSI",insights.rsi,"number"],
+    ["Annualized Volatility",insights.annualized_volatility,"percent"],
+    ["Trend",insights.trend,"text"],
+    ["Trend Description",insights.trend_description,"text"]
+  ];
+
+  $("indicatorGrid").innerHTML = items.map(([label,value,type])=>{
+    let display = "--";
+
+    if(value !== null && value !== undefined && value !== "") {
+      if(type === "money") {
+        display = formatMoney(value);
+      } else if(type === "percent") {
+        display = formatNumber(Number(value)*100)+"%";
+      } else if(type === "number") {
+        display = formatNumber(value);
+      } else {
+        display = String(value);
+      }
+    }
+
+    return `
+      <div class="indicator">
+        <span>${escapeHTML(label)}</span>
+        <strong>${escapeHTML(display)}</strong>
+      </div>
+    `;
+  }).join("");
+}
+
+
+/* =========================================
+   18. MODEL PERFORMANCE
+========================================= */
+
+function displayPerformance(metrics) {
+  const items = [
+    ["MAE",metrics.mae],
+    ["RMSE",metrics.rmse],
+    ["MAPE",metrics.mape]
+  ];
+
+  $("performanceGrid").innerHTML = items.map(([label,value])=>{
+    let display = "--";
+
+    if(value !== null && value !== undefined && value !== "") {
+      display = label === "MAPE"
+        ? `${formatNumber(value)}%`
+        : formatMoney(value);
+    }
+
+    return `
+      <div class="indicator">
+        <span>${escapeHTML(label)}</span>
+        <strong>${escapeHTML(display)}</strong>
+      </div>
+    `;
+  }).join("");
+}
+
+
+/* =========================================
+   19. FORECAST TABLE
+========================================= */
+
+function displayForecastTable(forecast) {
+  $("forecastTable").innerHTML = forecast.length
+    ? forecast.map(row=>`
+      <tr>
+        <td>${escapeHTML(row.date || "--")}</td>
+        <td>${escapeHTML(formatMoney(getForecastValue(row)))}</td>
+      </tr>
+    `).join("")
+    : '<tr><td colspan="2">No forecast records available.</td></tr>';
+}
+
+
+/* =========================================
+   20. COMPANY PROFILE
+========================================= */
+
+function displayCompanyProfile(company) {
+  lastCompanyData = company;
+
+  $("profileName").textContent =
+    company.name ||
+    company.company_name ||
+    "Company Overview";
+
+  $("profileMeta").textContent = [
+    company.symbol,
+    company.exchange,
+    company.city,
+    company.state,
+    company.country
+  ].filter(Boolean).join(" · ") || "Company information";
+
+  $("companyDescription").textContent =
+    company.description ||
+    "Company description is not available.";
+
+  const facts = [
+    ["Sector",company.sector],
+    ["Industry",company.industry],
+    ["City",company.city],
+    ["State",company.state],
+    ["Country",company.country],
+    ["Exchange",company.exchange],
+    ["Employees",company.employees],
+    ["Original Currency",company.currency]
+  ];
+
+  const financials = [
+    ["Market Capitalization",company.market_cap],
+    ["P/E Ratio",company.pe_ratio],
+    ["52-Week High",company.fifty_two_week_high],
+    ["52-Week Low",company.fifty_two_week_low]
+  ];
+
+  $("companyFacts").innerHTML = facts.map(([label,value])=>`
+    <div class="fact">
+      <span>${escapeHTML(label)}</span>
+      <strong>${escapeHTML(value ?? "Not available")}</strong>
+    </div>
+  `).join("");
+
+  $("companyFinancials").innerHTML =
+    financials.map(([label,value])=>`
+      <div class="fact">
+        <span>${escapeHTML(label)}</span>
+        <strong>${escapeHTML(formatCompanyValue(label,value))}</strong>
+      </div>
+    `).join("");
+
+  const link = $("companyWebsite");
+
+  link.classList.add("hidden");
+  link.removeAttribute("href");
+
+  if(company.website) {
+    try {
+      const url = new URL(company.website);
+
+      if(["https:","http:"].includes(url.protocol)) {
+        link.href = url.href;
+        link.classList.remove("hidden");
+      }
+    } catch {}
+  }
+}
+
+function formatCompanyValue(label,value) {
+  if(value === null || value === undefined || value === "") {
+    return "Not available";
+  }
+
+  if(label === "Market Capitalization") {
+    return formatOriginalMoney(value);
+  }
+
+  if(label === "52-Week High" || label === "52-Week Low") {
+    return formatMoney(value);
+  }
+
+  return typeof value === "number"
+    ? formatNumber(value)
+    : String(value);
+}
+
+
+/* =========================================
+   21. ADVANCED STOCK SUMMARY
+========================================= */
+
+function updateAdvancedSummary(history) {
+  const latest = history[history.length-1];
+
+  const previous = history.length > 1
+    ? history[history.length-2]
+    : null;
+
+  const close = getClose(latest);
+  const previousClose = previous ? getClose(previous) : null;
+
+  $("liveStockPrice").textContent = formatMoney(close);
+
+  $("liveQuoteTime").textContent =
+    `Historical record: ${String(getRowDate(latest) ?? "Not available")}`;
+
+  if(previousClose !== null && previousClose !== 0) {
+    const change = close-previousClose;
+    const percent = change/previousClose*100;
+
+    $("liveStockChange").textContent =
+      `${change >= 0 ? "+" : ""}${formatMoney(change)} (${formatNumber(percent)}%) vs previous record`;
+
+    $("liveStockChange").className =
+      change >= 0 ? "positive" : "negative";
+
+    $("previousStockClose").textContent =
+      formatMoney(previousClose);
+
+  } else {
+    $("liveStockChange").textContent =
+      "Previous closing record not available";
+
+    $("previousStockClose").textContent = "--";
+  }
+
+  detectCandlestickPatterns(history);
+}
+
+
+/* =========================================
+   22. CANDLESTICK PATTERN RECOGNITION
+========================================= */
+
+function detectCandlestickPatterns(history) {
+  const patterns = [];
+
+  const rows = history.slice(-5);
+
+  rows.forEach((row,index)=>{
+    const open = getOpen(row);
+    const close = getClose(row);
+    const high = getHigh(row);
+    const low = getLow(row);
+
+    if([open,close,high,low].some(value=>value === null)) {
+      return;
+    }
+
+    const body = Math.abs(close-open);
+    const range = high-low;
+
+    if(range <= 0) return;
+
+    const upperShadow = high-Math.max(open,close);
+    const lowerShadow = Math.min(open,close)-low;
+
+    if(body/range < .1) {
+      patterns.push({
+        name:"Doji",
+        date:getRowDate(row),
+        description:"The opening and closing prices are close relative to the candle range."
+      });
+    }
+
+    if(lowerShadow > body*2 && upperShadow < body) {
+      patterns.push({
+        name:"Hammer-like candle",
+        date:getRowDate(row),
+        description:"A long lower shadow with a relatively small body."
+      });
+    }
+
+    if(upperShadow > body*2 && lowerShadow < body) {
+      patterns.push({
+        name:"Shooting-star-like candle",
+        date:getRowDate(row),
+        description:"A long upper shadow with a relatively small body."
+      });
+    }
+
+    if(index > 0) {
+      const previous = rows[index-1];
+
+      const previousOpen = getOpen(previous);
+      const previousClose = getClose(previous);
+
+      if(
+        previousOpen !== null &&
+        previousClose !== null &&
+        previousClose < previousOpen &&
+        close > open &&
+        close > previousOpen &&
+        open < previousClose
+      ) {
+        patterns.push({
+          name:"Bullish engulfing-like candle",
+          date:getRowDate(row),
+          description:"The current bullish body covers the previous bearish body."
+        });
+      }
+
+      if(
+        previousOpen !== null &&
+        previousClose !== null &&
+        previousClose > previousOpen &&
+        close < open &&
+        close < previousOpen &&
+        open > previousClose
+      ) {
+        patterns.push({
+          name:"Bearish engulfing-like candle",
+          date:getRowDate(row),
+          description:"The current bearish body covers the previous bullish body."
+        });
+      }
+    }
+  });
+
+  $("patternCount").textContent = String(patterns.length);
+
+  $("patternList").innerHTML = patterns.length
+    ? patterns.map(pattern=>`
+      <div class="pattern-item">
+        <strong>${escapeHTML(pattern.name)}</strong>
+        <small>${escapeHTML(pattern.date)}</small>
+        <small>${escapeHTML(pattern.description)}</small>
+      </div>
+    `).join("")
+    : '<p class="unavailable">No supported heuristic patterns detected in the most recent available candles.</p>';
+}
+
+
+/* =========================================
+   23. CURRENCY RE-RENDER
+========================================= */
+
+async function refreshCurrencyDisplay() {
+  if(!lastStockData || !lastPredictionData) return;
+
+  showMessage("Updating currency and refreshing charts...","info");
+
+  await updateCurrency(sourceCurrency);
+
+  displayDashboard(
+    currentSymbol,
+    lastStockData,
+    lastPredictionData
+  );
+
+  if(lastCompanyData) {
+    displayCompanyProfile(lastCompanyData);
+  }
+
+  $("stockMeta").textContent =
+    `${currentSymbol} · Display: ${currentCurrency} · Original: ${sourceCurrency || "Unknown"}`;
+
+  if(currencyAvailable) {
+    clearMessage();
+  }
+}
+
+
+/* =========================================
+   24. ANALYZE STOCK
+========================================= */
+
+async function analyzeStock(symbol) {
+  if(!requireCountry()) return;
+
+  symbol = String(symbol || "").trim().toUpperCase();
+
+  if(!symbol) {
+    showMessage("Please enter a stock ticker symbol.");
+    return;
+  }
+
+  if(!/^[A-Z0-9.^=_-]{1,30}$/.test(symbol)) {
+    showMessage("Please enter a valid ticker symbol.");
+    return;
+  }
+
+  if(!window.Plotly) {
+    showMessage("Chart library could not load. Check your internet connection.");
+    return;
+  }
+
+  const requestId = ++analysisRequestId;
+
+  clearMessage();
+  setLoading(true);
+
+  $("overview").style.display = "none";
+
+  lastStockData = null;
+  lastPredictionData = null;
+  lastCompanyData = null;
+
+  try {
+    const encoded = encodeURIComponent(symbol);
+
+    const [stockData,predictionData] = await Promise.all([
+      apiRequest(`${API}/api/stock/${encoded}`),
+      apiRequest(`${API}/api/predict/${encoded}?forecast_days=7`)
+    ]);
+
+    if(requestId !== analysisRequestId) return;
+
+    const resolved =
+      predictionData.symbol ||
+      stockData.symbol ||
+      symbol;
+
+    currentSymbol = resolved;
+
+    lastStockData = stockData;
+    lastPredictionData = predictionData;
+
+    /* COMPANY INFORMATION */
+
+    let company = null;
+
+    try {
+      company = await apiRequest(
+        `${API}/api/company/${encodeURIComponent(resolved)}`
+      );
+
+      if(requestId !== analysisRequestId) return;
+
+      lastCompanyData = company;
+
+    } catch(error) {
+      console.warn("Company information unavailable:",error);
+    }
+
+    if(requestId !== analysisRequestId) return;
+
+    /*
+      Do not assume USD if the backend does not provide
+      the stock's original currency.
+    */
+
+    const originalCurrency =
+      predictionData.currency ||
+      stockData.currency ||
+      company?.currency ||
+      "";
+
+    await updateCurrency(originalCurrency);
+
+    if(requestId !== analysisRequestId) return;
+
+    displayDashboard(
+      resolved,
+      stockData,
+      predictionData
+    );
+
+    if(company) {
+      displayCompanyProfile(company);
+    } else {
+      displayCompanyProfile({
+        symbol:resolved,
+        description:"Company profile is not available from the data provider."
+      });
+    }
+
+    $("stockMeta").textContent =
+      `${resolved} · Display: ${currentCurrency} · Original: ${sourceCurrency || "Unknown"}`;
+
+    $("overview").scrollIntoView({
+      behavior:"smooth",
+      block:"start"
+    });
+
+  } catch(error) {
+    if(requestId === analysisRequestId) {
+      showMessage(
+        `${error.message} Check the ticker and confirm that your FastAPI backend is running.`
+      );
+    }
+
+  } finally {
+    if(requestId === analysisRequestId) {
+      setLoading(false);
+    }
+  }
+}
+
+
+/* =========================================
+   25. COMPANY SEARCH
+========================================= */
+
+async function searchCompanies() {
+  if(!requireCountry()) return;
+
+  const query = $("companyQuery").value.trim();
+
+  if(!query) {
+    showMessage("Enter a company name, ticker or search keyword.");
+    return;
+  }
+
+  clearMessage();
+
+  $("companySearchButton").disabled = true;
+  $("companySearchButton").textContent = "Searching...";
+  $("searchResults").innerHTML = "";
+
+  try {
+    const params = new URLSearchParams({
+      q:query,
+      country:$("countryFilter").value.trim(),
+      state:$("stateFilter").value.trim(),
+      city:$("cityFilter").value.trim()
+    });
+
+    const data = await apiRequest(
+      `${API}/api/search?${params.toString()}`
+    );
+
+    const results = Array.isArray(data)
+      ? data
+      : Array.isArray(data?.results)
+        ? data.results
+        : [];
+
+    if(!results.length) {
+      $("searchResults").innerHTML =
+        '<p class="explanation">No matching companies found. Try a broader company name or remove some location filters.</p>';
+
+      return;
+    }
+
+    $("searchResults").innerHTML = results.map(item=>{
+      const name = item.name || item.company_name || "Unknown company";
+      const symbol = item.symbol || item.ticker || "";
+
+      return `
+        <div class="result-card">
+          <div>
+            <strong>
+              ${escapeHTML(name)} (${escapeHTML(symbol || "No ticker")})
+            </strong>
+
+            <small>
+              ${escapeHTML([
+                item.exchange,
+                item.city,
+                item.state,
+                item.country,
+                item.sector
+              ].filter(Boolean).join(" · ") || "Company details unavailable")}
+            </small>
+          </div>
+
+          <button
+            type="button"
+            data-analyze="${escapeHTML(symbol)}"
+            ${symbol ? "" : "disabled"}
+          >
+            Analyze
+          </button>
+        </div>
+      `;
+    }).join("");
+
+    showMessage(
+      `${data.total_results ?? results.length} matching result(s). ${data.notice || ""}`,
+      "info"
+    );
+
+  } catch(error) {
+    showMessage(error.message);
+
+  } finally {
+    $("companySearchButton").disabled = false;
+    $("companySearchButton").textContent = "Find Companies";
+  }
+}
+
+
+/* =========================================
+   26. EVENT LISTENERS
+========================================= */
+
+/* MAIN SEARCH */
+
+$("searchForm").addEventListener("submit",event=>{
+  event.preventDefault();
+  analyzeStock($("symbolInput").value);
+});
+
+
+/* POPULAR STOCKS */
+
+document.querySelectorAll("[data-symbol]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    const symbol = button.dataset.symbol;
+
+    $("symbolInput").value = symbol;
+    analyzeStock(symbol);
+  });
+});
+
+
+/* COMPANY SEARCH */
+
+$("companySearchForm").addEventListener("submit",event=>{
+  event.preventDefault();
+  searchCompanies();
+});
+
+
+/* COMPANY RESULT ANALYSIS */
+
+$("searchResults").addEventListener("click",event=>{
+  const button = event.target.closest("[data-analyze]");
+
+  if(!button || !button.dataset.analyze) return;
+
+  const symbol = button.dataset.analyze;
+
+  $("symbolInput").value = symbol;
+
+  analyzeStock(symbol);
+});
+
+
+/* DATE RANGE */
+
+$("chartRange").addEventListener("change",event=>{
+  selectedRange = event.target.value;
+
+  const custom = selectedRange === "CUSTOM";
+
+  $("fromDateGroup").classList.toggle("hidden",!custom);
+  $("toDateGroup").classList.toggle("hidden",!custom);
+
+  if(custom && lastHistory.length) {
+    const dates = lastHistory
+      .map(row=>parseDate(getRowDate(row)))
+      .filter(Boolean)
+      .sort((a,b)=>a-b);
+
+    if(dates.length) {
+      if(!$("fromDate").value) {
+        $("fromDate").value = dateKey(dates[0]);
+      }
+
+      if(!$("toDate").value) {
+        $("toDate").value = dateKey(dates[dates.length-1]);
+      }
+    }
+  }
+
+  renderInteractiveCharts();
+});
+
+
+/* CUSTOM DATES */
+
+$("fromDate").addEventListener("change",renderInteractiveCharts);
+$("toDate").addEventListener("change",renderInteractiveCharts);
+
+
+/* ANALYSIS VIEW */
+
+$("chartView").addEventListener("change",event=>{
+  selectedView = event.target.value;
+  renderInteractiveCharts();
+});
+
+
+/* CHART TYPE */
+
+$("chartType").addEventListener("change",event=>{
+  selectedChartType = event.target.value;
+  renderInteractiveCharts();
+});
+
+
+/* FORECAST VISIBILITY */
+
+$("showForecast").addEventListener("change",renderInteractiveCharts);
+
+
+/* CURRENCY CHANGE */
+
+$("currencySelect").addEventListener("change",async()=>{
+  if(!selectedCountry) return;
+
+  await refreshCurrencyDisplay();
+});
+
+
+/* RESIZE CHARTS */
+
+function resizeCharts() {
+  if(!window.Plotly) return;
+
+  [
+    "priceChart",
+    "volumeChart",
+    "sentimentChart",
+    "monthlyChart",
+    "quarterChart",
+    "monthlyPriceChart"
+  ].forEach(id=>{
+    const el = $(id);
+
+    if(el && el.data) {
+      Plotly.Plots.resize(el);
+    }
+  });
+}
+
+let resizeTimer;
+
+window.addEventListener("resize",()=>{
+  clearTimeout(resizeTimer);
+
+  resizeTimer = setTimeout(resizeCharts,150);
+});
+
+
+/* =========================================
+   27. START APPLICATION
+========================================= */
+
+initializeCountrySelection();
+checkBackend();
+
+</script>
+
+</body>
+</html>
